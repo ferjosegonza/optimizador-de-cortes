@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Optimizador de Cortes de Tela - Visualización Real</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f4f7fc;
+            padding: 2rem 1rem;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15);
+            padding: 2rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            color: #475569;
+            margin-bottom: 2rem;
+            font-size: 1rem;
+            border-left: 4px solid #3b82f6;
+            padding-left: 1rem;
+            background: #f8fafc;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.5;
+        }
+
+        .flex-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .panel-input {
+            flex: 1 1 380px;
+            background: #f8fafc;
+            padding: 1.5rem 1.8rem;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .panel-input h2 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+            color: #334155;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .input-row input {
+            flex: 1 1 65px;
+            padding: 0.6rem 0.4rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: white;
+            min-width: 50px;
+        }
+
+        .input-row input:focus {
+            outline: 2px solid #3b82f6;
+            border-color: transparent;
+        }
+
+        .input-row span {
+            color: #475569;
+            font-weight: 400;
+        }
+
+        .ancho-fijo {
+            background: #e6f0ff;
+            padding: 0.8rem 1.2rem;
+            border-radius: 16px;
+            margin: 1rem 0 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .ancho-fijo label {
+            font-weight: 500;
+        }
+
+        .ancho-fijo input {
+            width: 100px;
+            padding: 0.5rem;
+            border: 1px solid #b9d0f0;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .btn-calcular {
+            background: #1e293b;
+            color: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .btn-calcular:hover {
+            background: #0f172a;
+            transform: scale(1.01);
+        }
+
+        .btn-calcular:active {
+            transform: scale(0.97);
+        }
+
+        .panel-resultado {
+            flex: 2 1 650px;
+        }
+
+        .resumen {
+            background: #f1f5f9;
+            border-radius: 20px;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .resumen .total {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .resumen .total small {
+            font-weight: 400;
+            font-size: 1rem;
+            color: #475569;
+            margin-left: 0.5rem;
+        }
+
+        .resumen .detalle {
+            display: flex;
+            gap: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .resumen .detalle span {
+            background: white;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .grafico-container {
+            background: #ffffff;
+            border-radius: 20px;
+            border: 1px solid #e9edf2;
+            padding: 1.5rem 1rem 1rem;
+            overflow-x: auto;
+        }
+
+        .grafico-container h3 {
+            font-weight: 500;
+            margin-bottom: 0.8rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .lienzo-wrapper {
+            min-width: 600px;
+            background: #fafcfd;
+            border-radius: 14px;
+            padding: 0.5rem;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .leyenda {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            margin-top: 1.2rem;
+            justify-content: center;
+        }
+
+        .leyenda-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .nota {
+            margin-top: 1.2rem;
+            background: #fef9e7;
+            border-radius: 14px;
+            padding: 0.8rem 1.2rem;
+            border-left: 4px solid #f59e0b;
+            font-size: 0.9rem;
+            color: #78350f;
+        }
+
+        .error {
+            color: #b91c1c;
+            background: #fee2e2;
+            padding: 0.7rem 1rem;
+            border-radius: 14px;
+            margin-top: 0.8rem;
+            display: none;
+        }
+
+        .error.visible {
+            display: block;
+        }
+
+        .instrucciones-corte {
+            background: #f0fdf4;
+            border-radius: 14px;
+            padding: 1rem 1.5rem;
+            margin-top: 1rem;
+            border-left: 4px solid #22c55e;
+        }
+
+        .instrucciones-corte h4 {
+            color: #166534;
+            margin-bottom: 0.5rem;
+        }
+
+        .instrucciones-corte ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instrucciones-corte li {
+            padding: 0.3rem 0;
+            color: #14532d;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 700px) {
+            .container { padding: 1rem; }
+            .resumen { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🧵 Optimizador de cortes</h1>
+    <div class="subtitle">
+        Ingresa las medidas y cantidades. El sistema optimiza el uso de la tela y te muestra visualmente cómo hacer los cortes.
+    </div>
+
+    <div class="flex-row">
+        <div class="panel-input">
+            <h2>📐 Datos de los paños</h2>
+
+            <div class="input-group">
+                <label>Paño tipo A</label>
+                <div class="input-row">
+                    <input type="number" id="a-cant" value="60" min="1" step="1" />
+                    <span>de</span>
+                    <input type="number" id="a-ancho" value="30" min="1" step="0.5" />
+                    <span>cm ×</span>
+                    <input type="number" id="a-alto" value="110" min="1" step="0.5" />
+                    <span>cm</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Paño tipo B</label>
+                <div class="input-row">
+                    <input type="number" id="b-cant" value="60" min="1" step="1" />
+                    <span>de</span>
+                    <input type="number" id="b-ancho" value="38.5" min="1" step="0.5" />
+                    <span>cm ×</span>
+                    <input type="number" id="b-alto" value="130" min="1" step="0.5" />
+                    <span>cm</span>
+                </div>
+            </div>
+
+            <div class="ancho-fijo">
+                <label>📏 Ancho del rollo (cm):</label>
+                <input type="number" id="ancho-rollo" value="300" min="10" step="5" />
+            </div>
+
+            <button class="btn-calcular" id="calcularBtn">⟳ Calcular y optimizar</button>
+            <div id="errorMsg" class="error"></div>
+        </div>
+
+        <div class="panel-resultado" id="resultadoPanel">
+            <div class="resumen" id="resumenBox">
+                <div class="total" id="totalMetros">— <small>metros lineales</small></div>
+                <div class="detalle">
+                    <span id="detalleA">A: —</span>
+                    <span id="detalleB">B: —</span>
+                    <span id="desperdicio">Desperdicio: —</span>
+                </div>
+            </div>
+
+            <div class="grafico-container">
+                <h3>📊 Distribución óptima en el rollo</h3>
+                <div class="lienzo-wrapper">
+                    <canvas id="canvasCorte" width="1200" height="500"></canvas>
+                </div>
+                <div class="leyenda">
+                    <div class="leyenda-item"><span class="color-box" style="background:#3b82f6;"></span> Paño A</div>
+                    <div class="leyenda-item"><span class="color-box" style="background:#f97316;"></span> Paño B</div>
+                    <div class="leyenda-item"><span class="color-box" style="background:#e9edf2; border:1px dashed #94a3b8;"></span> Desperdicio</div>
+                </div>
+                <div id="instruccionesCorte" class="instrucciones-corte">
+                    <h4>✂️ Cómo hacer los cortes</h4>
+                    <ul id="listaCortes">
+                        <li>Ingresa los datos y presiona calcular</li>
+                    </ul>
+                </div>
+                <div class="nota">
+                    ⚡ Los paños se giran automáticamente para aprovechar al máximo el ancho. Las medidas en el gráfico están a escala.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const canvas = document.getElementById('canvasCorte');
+        const ctx = canvas.getContext('2d');
+
+        const aCant = document.getElementById('a-cant');
+        const aAncho = document.getElementById('a-ancho');
+        const aAlto = document.getElementById('a-alto');
+        const bCant = document.getElementById('b-cant');
+        const bAncho = document.getElementById('b-ancho');
+        const bAlto = document.getElementById('b-alto');
+        const anchoRollo = document.getElementById('ancho-rollo');
+
+        const totalMetros = document.getElementById('totalMetros');
+        const detalleA = document.getElementById('detalleA');
+        const detalleB = document.getElementById('detalleB');
+        const desperdicioEl = document.getElementById('desperdicio');
+        const listaCortes = document.getElementById('listaCortes');
+        const errorMsg = document.getElementById('errorMsg');
+
+        function dibujar(distribucion, anchoRolloVal, largoTotalCm, desperdicioPorcentaje, pañosInfo) {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            if (!distribucion || distribucion.length === 0) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '18px "Segoe UI", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Sin datos para graficar', w/2, h/2);
+                return;
+            }
+
+            const margenX = 60;
+            const margenY = 50;
+            const anchoDibujo = w - margenX * 2;
+            const altoDibujo = h - margenY * 2;
+
+            const escalaX = anchoDibujo / anchoRolloVal;
+            const escalaY = altoDibujo / largoTotalCm;
+
+            // Fondo
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(margenX, margenY, anchoDibujo, altoDibujo);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(margenX, margenY, anchoDibujo, altoDibujo);
+
+            // Dibujar rectángulos
+            const colores = {
+                A: { fill: '#3b82f6', stroke: '#1d4ed8' },
+                B: { fill: '#f97316', stroke: '#c2410c' },
+                waste: { fill: '#e9edf2', stroke: '#94a3b8' }
+            };
+
+            for (const rect of distribucion) {
+                const x = margenX + rect.x * escalaX;
+                const y = margenY + (largoTotalCm - rect.y - rect.h) * escalaY;
+                const wRect = Math.max(rect.w * escalaX, 1);
+                const hRect = Math.max(rect.h * escalaY, 1);
+                const color = colores[rect.tipo] || colores.waste;
+
+                ctx.fillStyle = color.fill;
+                ctx.shadowColor = 'rgba(0,0,0,0.05)';
+                ctx.shadowBlur = 4;
+                ctx.fillRect(x, y, wRect, hRect);
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = color.stroke;
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(x, y, wRect, hRect);
+
+                // Etiqueta con dimensiones si el rectángulo es grande
+                if (wRect > 30 && hRect > 20) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 10px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const label = rect.tipo === 'A' || rect.tipo === 'B' ? 
+                        `${rect.tipo}: ${rect.w}×${rect.h}` : '';
+                    ctx.fillText(label, x + wRect/2, y + hRect/2);
+                }
+            }
+
+            // Ejes y medidas
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '12px monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            
+            // Ancho
+            ctx.fillText(`Ancho: ${anchoRolloVal} cm`, margenX + anchoDibujo/2, margenY + altoDibujo + 8);
+            
+            // Largo - eje Y
+            ctx.save();
+            ctx.translate(18, margenY + altoDibujo/2);
+            ctx.rotate(-Math.PI/2);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`Largo total: ${largoTotalCm.toFixed(1)} cm (${(largoTotalCm/100).toFixed(2)} m)`, 0, 0);
+            ctx.restore();
+
+            // Marcas de metro en el eje Y
+            ctx.font = '9px monospace';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const metrosMostrar = Math.ceil(largoTotalCm / 100);
+            for (let m = 0; m <= metrosMostrar; m++) {
+                const yPos = margenY + altoDibujo - (m * 100 * escalaY);
+                if (yPos >= margenY && yPos <= margenY + altoDibujo) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(`${m}m`, margenX - 8, yPos);
+                    ctx.beginPath();
+                    ctx.moveTo(margenX - 3, yPos);
+                    ctx.lineTo(margenX, yPos);
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            // Marcas de centímetros en el eje X (cada 50 cm)
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.font = '9px monospace';
+            for (let cm = 0; cm <= anchoRolloVal; cm += 50) {
+                const xPos = margenX + cm * escalaX;
+                if (xPos <= margenX + anchoDibujo) {
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(`${cm}`, xPos, margenY + altoDibujo + 18);
+                    ctx.beginPath();
+                    ctx.moveTo(xPos, margenY + altoDibujo + 13);
+                    ctx.lineTo(xPos, margenY + altoDibujo + 16);
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            // Leyenda de desperdicio
+            ctx.fillStyle = '#475569';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'bottom';
+            const despText = `Desperdicio: ${desperdicioPorcentaje.toFixed(1)}%`;
+            ctx.fillText(despText, margenX, margenY - 8);
+        }
+
+        function optimizar(paños, anchoRolloVal) {
+            const distribucion = [];
+            let largoAcumulado = 0;
+            const areaTotal = anchoRolloVal * 1; // base para cálculo
+
+            for (const p of paños) {
+                const { cant, ancho, alto, id } = p;
+                if (cant <= 0) continue;
+
+                const opciones = [
+                    { w: ancho, h: alto, label: 'normal' },
+                    { w: alto, h: ancho, label: 'girado' }
+                ];
+
+                let mejor = null;
+                let mejorPiezasPorFranja = 0;
+                for (const opt of opciones) {
+                    if (opt.w > anchoRolloVal) continue;
+                    const piezasPorFranja = Math.floor(anchoRolloVal / opt.w);
+                    const sobrante = anchoRolloVal - piezasPorFranja * opt.w;
+                    let extra = 0;
+                    let extraW = 0;
+                    if (sobrante >= Math.min(ancho, alto)) {
+                        const otraW = (opt.label === 'normal') ? alto : ancho;
+                        if (otraW <= sobrante) {
+                            extra = Math.floor(sobrante / otraW);
+                            extraW = otraW;
+                        }
+                    }
+                    const totalPiezas = piezasPorFranja + extra;
+                    if (totalPiezas > mejorPiezasPorFranja) {
+                        mejorPiezasPorFranja = totalPiezas;
+                        mejor = { 
+                            w: opt.w, 
+                            h: opt.h, 
+                            piezasPorFranja, 
+                            extra, 
+                            extraW: extraW || 0,
+                            sobrante: sobrante
+                        };
+                    }
+                }
+
+                if (!mejor || mejorPiezasPorFranja === 0) {
+                    mejor = { 
+                        w: Math.min(ancho, alto), 
+                        h: Math.max(ancho, alto), 
+                        piezasPorFranja: 1, 
+                        extra: 0,
+                        extraW: 0,
+                        sobrante: 0
+                    };
+                }
+
+                const { w, h, piezasPorFranja, extra, extraW } = mejor;
+                const piezasPorFranjaTotal = piezasPorFranja + (extra || 0);
+                const franjasNecesarias = Math.ceil(cant / piezasPorFranjaTotal);
+                const largoFranja = h;
+
+                let yOffset = largoAcumulado;
+                let restantes = cant;
+                for (let f = 0; f < franjasNecesarias && restantes > 0; f++) {
+                    let xOff = 0;
+                    const principales = Math.min(piezasPorFranja, restantes);
+                    for (let i = 0; i < principales; i++) {
+                        distribucion.push({
+                            x: xOff,
+                            y: yOffset,
+                            w: w,
+                            h: h,
+                            tipo: id,
+                        });
+                        xOff += w;
+                        restantes--;
+                    }
+                    if (extra && restantes > 0) {
+                        const sobrante = anchoRolloVal - xOff;
+                        if (sobrante >= extraW) {
+                            const extrasColocar = Math.min(Math.floor(sobrante / extraW), restantes);
+                            for (let i = 0; i < extrasColocar; i++) {
+                                const hExtra = (id === 'A') ? 
+                                    (w === parseFloat(aAncho.value) ? parseFloat(aAlto.value) : parseFloat(aAncho.value)) :
+                                    (w === parseFloat(bAncho.value) ? parseFloat(bAlto.value) : parseFloat(bAncho.value));
+                                distribucion.push({
+                                    x: xOff,
+                                    y: yOffset,
+                                    w: extraW,
+                                    h: hExtra,
+                                    tipo: id,
+                                });
+                                xOff += extraW;
+                                restantes--;
+                            }
+                        }
+                    }
+                    yOffset += largoFranja;
+                }
+                largoAcumulado += franjasNecesarias * largoFranja;
+            }
+
+            // Calcular desperdicio
+            let areaUsada = 0;
+            for (const rect of distribucion) {
+                areaUsada += rect.w * rect.h;
+            }
+            const areaTotalRollo = anchoRolloVal * largoAcumulado;
+            const desperdicio = areaTotalRollo > 0 ? ((areaTotalRollo - areaUsada) / areaTotalRollo) * 100 : 0;
+
+            return { distribucion, largoTotal: largoAcumulado, desperdicio };
+        }
+
+        function generarInstrucciones(distribucion, pañosInfo, anchoRolloVal) {
+            const instrucciones = [];
+            const tipos = ['A', 'B'];
+            for (const tipo of tipos) {
+                const rects = distribucion.filter(r => r.tipo === tipo);
+                if (rects.length === 0) continue;
+                const info = pañosInfo.find(p => p.id === tipo);
+                if (!info) continue;
+                
+                const ancho = info.ancho;
+                const alto = info.alto;
+                const cant = info.cant;
+                
+                // Encontrar la orientación más usada
+                const orientaciones = {};
+                for (const r of rects) {
+                    const key = `${r.w}x${r.h}`;
+                    orientaciones[key] = (orientaciones[key] || 0) + 1;
+                }
+                let mejorOrientacion = '';
+                let maxCount = 0;
+                for (const [key, count] of Object.entries(orientaciones)) {
+                    if (count > maxCount) {
+                        maxCount = count;
+                        mejorOrientacion = key;
+                    }
+                }
+                
+                const [w, h] = mejorOrientacion.split('x').map(Number);
+                const orientacionTexto = (w === ancho && h === alto) ? 'normal' : 'girado';
+                
+                const piezasPorFranja = Math.floor(anchoRolloVal / w);
+                const sobrante = anchoRolloVal - (piezasPorFranja * w);
+                let extraTexto = '';
+                if (sobrante >= Math.min(ancho, alto)) {
+                    const extraW = orientacionTexto === 'normal' ? alto : ancho;
+                    if (sobrante >= extraW) {
+                        const extras = Math.floor(sobrante / extraW);
+                        extraTexto = `, y en el sobrante de ${sobrante.toFixed(1)} cm caben ${extras} piezas más (orientación ${orientacionTexto === 'normal' ? 'girada' : 'normal'})`;
+                    }
+                }
+                
+                const franjas = Math.ceil(cant / (piezasPorFranja + (extraTexto ? Math.floor(sobrante / (orientacionTexto === 'normal' ? alto : ancho)) : 0)));
+                
+                instrucciones.push(
+                    `• Paños tipo ${tipo} (${cant} piezas de ${ancho}×${alto} cm): Cortar ${franjas} franjas de ${h.toFixed(1)} cm de alto. En cada franja colocar ${piezasPorFranja} piezas en orientación ${orientacionTexto}${extraTexto}.`
+                );
+            }
+            
+            return instrucciones;
+        }
+
+        function calcular() {
+            errorMsg.classList.remove('visible');
+            errorMsg.textContent = '';
+
+            const aC = parseInt(aCant.value) || 0;
+            const aW = parseFloat(aAncho.value) || 0;
+            const aH = parseFloat(aAlto.value) || 0;
+            const bC = parseInt(bCant.value) || 0;
+            const bW = parseFloat(bAncho.value) || 0;
+            const bH = parseFloat(bAlto.value) || 0;
+            const anchoR = parseFloat(anchoRollo.value) || 300;
+
+            if (aC < 0 || bC < 0 || aW <= 0 || aH <= 0 || bW <= 0 || bH <= 0 || anchoR <= 0) {
+                errorMsg.textContent = '⚠️ Todos los valores deben ser positivos.';
+                errorMsg.classList.add('visible');
+                return;
+            }
+
+            const paños = [
+                { cant: aC, ancho: aW, alto: aH, id: 'A' },
+                { cant: bC, ancho: bW, alto: bH, id: 'B' }
+            ];
+
+            const result = optimizar(paños, anchoR);
+            const largoTotalCm = result.largoTotal;
+            const distribucion = result.distribucion;
+            const desperdicio = result.desperdicio;
+
+            const metros = largoTotalCm / 100;
+            totalMetros.innerHTML = `${metros.toFixed(2)} <small>metros lineales</small>`;
+            
+            let countA = 0, countB = 0;
+            for (const r of distribucion) {
+                if (r.tipo === 'A') countA++;
+                else if (r.tipo === 'B') countB++;
+            }
+            detalleA.textContent = `A: ${countA}/${aC} piezas`;
+            detalleB.textContent = `B: ${countB}/${bC} piezas`;
+            desperdicioEl.textContent = `Desperdicio: ${desperdicio.toFixed(1)}%`;
+
+            // Instrucciones de corte
+            const instrucciones = generarInstrucciones(distribucion, paños, anchoR);
+            listaCortes.innerHTML = '';
+            for (const inst of instrucciones) {
+                const li = document.createElement('li');
+                li.textContent = inst;
+                listaCortes.appendChild(li);
+            }
+
+            dibujar(distribucion, anchoR, largoTotalCm, desperdicio, paños);
+        }
+
+        document.getElementById('calcularBtn').addEventListener('click', calcular);
+        window.addEventListener('load', calcular);
+    })();
+</script>
+</body>
+</html>
